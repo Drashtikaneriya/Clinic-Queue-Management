@@ -1,0 +1,60 @@
+@model List<ClinicCMS.Models.PrescriptionModel>
+@{
+    ViewData["Title"] = "My Prescriptions";
+}
+
+<div class="ph">
+    <h1><i class="bi bi-capsule"></i> My Prescriptions</h1>
+    <p>All prescriptions written for you</p>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    @foreach (var p in Model)
+    {
+        <div class="card">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:.9rem;">
+                <div class="card-title" style="margin:0; padding:0; border:none;">
+                    <i class="bi bi-capsule"></i> Prescription
+                </div>
+                @if (!string.IsNullOrEmpty(p.CreatedAt) && p.CreatedAt.Length >= 10)
+                {
+                    <span style="font-size:.75rem; color:var(--muted);">@p.CreatedAt.Substring(0, 10)</span>
+                }
+            </div>
+
+            @if (p.Medicines.Count > 0)
+            {
+                @foreach (var med in p.Medicines)
+                {
+                    <div class="med-pill">
+                        <strong>@med.Name</strong>
+                        <span>
+                            @med.Dosage
+                            @if (!string.IsNullOrEmpty(med.Duration))
+                            {
+                                <text>· @med.Duration</text>
+                            }
+                        </span>
+                    </div>
+                }
+            }
+
+            @if (!string.IsNullOrEmpty(p.Notes))
+            {
+                <p style="margin-top:.7rem; font-size:.83rem; color:var(--muted);">
+                    <strong>Notes:</strong> @p.Notes
+                </p>
+            }
+        </div>
+    }
+}
+else
+{
+    <div class="card">
+        <div class="empty">
+            <i class="bi bi-capsule"></i>
+            <p>No prescriptions found yet.</p>
+        </div>
+    </div>
+}

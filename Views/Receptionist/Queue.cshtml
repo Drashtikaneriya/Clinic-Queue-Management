@@ -1,0 +1,105 @@
+@model List<ClinicCMS.Models.QueueEntryModel>
+@{
+    ViewData["Title"] = "Queue Management";
+    string selectedDate = ViewBag.SelectedDate ?? DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="ph">
+    <h1><i class="bi bi-list-ol"></i> Queue — Manage</h1>
+    <p>Update patient statuses for the selected date</p>
+</div>
+
+<div class="date-filter">
+    <label>Date</label>
+    <form asp-controller="Receptionist" asp-action="Queue" method="get"
+          style="display:flex; gap:8px; align-items:center;">
+        <input type="date" name="date" value="@selectedDate" class="inp"
+               onchange="this.form.submit()" />
+    </form>
+</div>
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="tbl-wrap">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Patient</th>
+                    <th>Phone</th>
+                    <th>Time Slot</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var entry in Model)
+            {
+                var patientName  = entry.Appointment?.Patient?.Name  ?? "—";
+                var patientPhone = entry.Appointment?.Patient?.Phone ?? null;
+                var timeSlot     = entry.Appointment?.TimeSlot       ?? "—";
+
+                <tr>
+                    <td><span class="token-chip">@entry.Token</span></td>
+                    <td><strong>@patientName</strong></td>
+                    <td style="color:var(--muted);">
+                        @(string.IsNullOrEmpty(patientPhone) ? "—" : patientPhone)
+                    </td>
+                    <td>@timeSlot</td>
+                    <td><span class="badge badge-@entry.Status">@entry.Status</span></td>
+                    <td>
+                        <div class="tbl-act">
+                            @if (entry.Status == "waiting")
+                            {
+                                <form asp-controller="Receptionist" asp-action="UpdateStatus"
+                                      method="post" style="display:inline;">
+                                    <input type="hidden" name="id"     value="@entry.Id" />
+                                    <input type="hidden" name="status" value="in_progress" />
+                                    <input type="hidden" name="date"   value="@selectedDate" />
+                                    <button type="submit" class="btn btn-green btn-sm">
+                                        <i class="bi bi-play-fill"></i> In Progress
+                                    </button>
+                                </form>
+                                <form asp-controller="Receptionist" asp-action="UpdateStatus"
+                                      method="post" style="display:inline;">
+                                    <input type="hidden" name="id"     value="@entry.Id" />
+                                    <input type="hidden" name="status" value="skipped" />
+                                    <input type="hidden" name="date"   value="@selectedDate" />
+                                    <button type="submit" class="btn btn-danger btn-sm">
+                                        <i class="bi bi-skip-forward-fill"></i> Skip
+                                    </button>
+                                </form>
+                            }
+                            else if (entry.Status == "in_progress")
+                            {
+                                <form asp-controller="Receptionist" asp-action="UpdateStatus"
+                                      method="post" style="display:inline;">
+                                    <input type="hidden" name="id"     value="@entry.Id" />
+                                    <input type="hidden" name="status" value="done" />
+                                    <input type="hidden" name="date"   value="@selectedDate" />
+                                    <button type="submit" class="btn btn-slate btn-sm">
+                                        <i class="bi bi-check-lg"></i> Done
+                                    </button>
+                                </form>
+                            }
+                            else
+                            {
+                                <span style="font-size:.77rem; color:var(--muted);">—</span>
+                            }
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="empty">
+            <i class="bi bi-calendar-x"></i>
+            <p>No queue entries for @selectedDate.</p>
+        </div>
+    </div>
+}

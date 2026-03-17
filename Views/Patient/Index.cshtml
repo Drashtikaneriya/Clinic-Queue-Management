@@ -1,0 +1,21 @@
+@{
+    ViewData["Title"] = "Dashboard";
+    var userName = Context.Session.GetString("UserName") ?? "Patient";
+}
+
+<h1>Welcome, @userName</h1>
+<p>This is your patient portal.</p>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-green">@TempData["Success"]</div>
+}
+
+<div style="margin-top:20px;">
+    <h3>Menu:</h3>
+    <ul>
+        <li><a asp-controller="Patient" asp-action="BookAppointment">Book New Appointment</a></li>
+        <li><a asp-controller="Patient" asp-action="MyAppointments">My Appointments</a></li>
+        <li><a asp-controller="Patient" asp-action="MyPrescriptions">My Prescriptions</a></li>
+    </ul>
+</div>

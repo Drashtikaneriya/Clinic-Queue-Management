@@ -1,0 +1,69 @@
+@model List<ClinicCMS.Models.DoctorQueueItemModel>
+@{
+    ViewData["Title"] = "Today's Queue";
+}
+
+<div class="ph">
+    <h1><i class="bi bi-clipboard2-pulse"></i> Today's Queue</h1>
+    <p>Patients scheduled for today — @DateTime.Today.ToString("dd MMM yyyy")</p>
+</div>
+
+@if (TempData["Success"] != null)
+{
+    <div class="alert alert-success">
+        <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+    </div>
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <div class="tbl-wrap">
+        <table class="tbl">
+            <thead>
+                <tr>
+                    <th>Token</th>
+                    <th>Patient</th>
+                    <th>Status</th>
+                    <th>Appointment ID</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach (var item in Model)
+            {
+                var patientName = item.Patient?.Name ?? "—";
+
+                <tr>
+                    <td><span class="token-chip">@item.Token</span></td>
+                    <td><strong>@patientName</strong></td>
+                    <td><span class="badge badge-@item.Status">@item.Status</span></td>
+                    <td style="color:var(--muted); font-size:.84rem;">@item.AppointmentId</td>
+                    <td>
+                        <div class="tbl-act">
+                            <a asp-controller="Doctor" asp-action="AddPrescription"
+                               asp-route-appointmentId="@item.AppointmentId"
+                               class="btn btn-green btn-sm">
+                                <i class="bi bi-capsule"></i> Add Medicine
+                            </a>
+                            <a asp-controller="Doctor" asp-action="AddReport"
+                               asp-route-appointmentId="@item.AppointmentId"
+                               class="btn btn-outline btn-sm">
+                                <i class="bi bi-file-earmark-plus"></i> Add Report
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+}
+else
+{
+    <div class="card">
+        <div class="empty">
+            <i class="bi bi-clipboard2-x"></i>
+            <p>No patients in today's queue.</p>
+        </div>
+    </div>
+}

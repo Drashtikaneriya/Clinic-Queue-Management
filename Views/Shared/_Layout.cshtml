@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - Clinic System</title>
+    <link rel="stylesheet" href="~/css/site.css" />
+</head>
+<body>
+@{
+    var isLoggedIn = !string.IsNullOrEmpty(Context.Session.GetString("Token"));
+    var userName   = Context.Session.GetString("UserName") ?? "";
+    var userRole   = Context.Session.GetString("UserRole") ?? "";
+}
+
+@if (isLoggedIn)
+{
+    <header class="header">
+        <div class="nav-container">
+            <a asp-controller="Patient" asp-action="Index" class="brand">ClinicPortal</a>
+            
+            <nav class="nav-links">
+                @if (userRole == "admin")
+                {
+                    <a asp-controller="Admin" asp-action="Index">Dashboard</a>
+                    <a asp-controller="Admin" asp-action="Users">Users</a>
+                }
+                else if (userRole == "patient")
+                {
+                    <a asp-controller="Patient" asp-action="Index">Home</a>
+                    <a asp-controller="Patient" asp-action="BookAppointment">Book</a>
+                    <a asp-controller="Patient" asp-action="MyAppointments">Appointments</a>
+                }
+                else if (userRole == "receptionist")
+                {
+                    <a asp-controller="Receptionist" asp-action="Queue">Queue</a>
+                    <a asp-controller="Receptionist" asp-action="Display">TV</a>
+                }
+                else if (userRole == "doctor")
+                {
+                    <a asp-controller="Doctor" asp-action="Queue">Queue</a>
+                    <a asp-controller="Doctor" asp-action="AddPrescription">Prescription</a>
+                }
+
+                <a asp-controller="Auth" asp-action="Logout" style="color:#d9534f; font-weight:bold;">Logout</a>
+            </nav>
+        </div>
+    </header>
+}
+
+<div class="main-content">
+    @RenderBody()
+</div>
+
+@await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,103 @@
+@model ClinicCMS.Models.AppointmentModel
+@{
+    ViewData["Title"] = "Appointment Details";
+}
+
+<a asp-controller="Patient" asp-action="MyAppointments" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to Appointments
+</a>
+
+<div class="ph">
+    <h1><i class="bi bi-calendar2-check"></i> Appointment Details</h1>
+</div>
+
+@if (Model != null)
+{
+    <div class="appt-block">
+        <h3><i class="bi bi-calendar-event"></i> Appointment Info</h3>
+
+        <div class="meta">
+            <span class="meta-lbl">Date</span>
+            <span class="meta-val">@Model.Date</span>
+        </div>
+        <div class="meta">
+            <span class="meta-lbl">Time</span>
+            <span class="meta-val">@Model.TimeSlot</span>
+        </div>
+
+        @if (Model.Queue != null)
+        {
+            <div class="meta">
+                <span class="meta-lbl">Token</span>
+                <span class="meta-val"><span class="token-chip">#@Model.Queue.Token</span></span>
+            </div>
+            <div class="meta">
+                <span class="meta-lbl">Status</span>
+                <span class="meta-val">
+                    <span class="badge badge-@Model.Queue.Status">@Model.Queue.Status</span>
+                </span>
+            </div>
+        }
+    </div>
+
+    <div class="appt-block">
+        <h3><i class="bi bi-capsule"></i> Medicines (Prescription)</h3>
+
+        @if (Model.Prescription != null && Model.Prescription.Medicines.Count > 0)
+        {
+            @foreach (var med in Model.Prescription.Medicines)
+            {
+                <div class="med-pill">
+                    <strong>@med.Name</strong>
+                    <span>
+                        @med.Dosage
+                        @if (!string.IsNullOrEmpty(med.Duration))
+                        {
+                            <text>· @med.Duration</text>
+                        }
+                    </span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.Prescription.Notes))
+            {
+                <p style="margin-top:.8rem; font-size:.84rem; color:var(--muted);">
+                    <strong>Notes:</strong> @Model.Prescription.Notes
+                </p>
+            }
+        }
+        else
+        {
+            <p style="color:var(--muted); font-size:.86rem;">No prescription added for this appointment yet.</p>
+        }
+    </div>
+
+    <div class="appt-block">
+        <h3><i class="bi bi-file-earmark-medical"></i> Medical Report</h3>
+
+        @if (Model.Report != null)
+        {
+            <div class="meta">
+                <span class="meta-lbl">Diagnosis</span>
+                <span class="meta-val"><strong>@Model.Report.Diagnosis</strong></span>
+            </div>
+            @if (!string.IsNullOrEmpty(Model.Report.Tests))
+            {
+                <div class="meta">
+                    <span class="meta-lbl">Tests</span>
+                    <span class="meta-val">@Model.Report.Tests</span>
+                </div>
+            }
+            @if (!string.IsNullOrEmpty(Model.Report.Remarks))
+            {
+                <div class="meta">
+                    <span class="meta-lbl">Remarks</span>
+                    <span class="meta-val">@Model.Report.Remarks</span>
+                </div>
+            }
+        }
+        else
+        {
+            <p style="color:var(--muted); font-size:.86rem;">No report added for this appointment yet.</p>
+        }
+    </div>
+}

@@ -1,0 +1,46 @@
+@model List<ClinicCMS.Models.AppointmentModel>
+@{
+    ViewData["Title"] = "My Appointments";
+}
+
+<h2>My Appointments</h2>
+<p><a asp-action="BookAppointment">Book New</a></p>
+
+@if (TempData["Success"] != null)
+{
+    <p style="color:green;">@TempData["Success"]</p>
+}
+
+@if (Model != null && Model.Count > 0)
+{
+    <table border="1" style="width:100%; border-collapse: collapse;">
+        <thead>
+            <tr style="background-color:#eee;">
+                <th>Date</th>
+                <th>Time</th>
+                <th>Token</th>
+                <th>Status</th>
+                <th>Details</th>
+            </tr>
+        </thead>
+        <tbody>
+        @foreach (var appt in Model)
+        {
+            <tr>
+                <td>@appt.Date</td>
+                <td>@appt.TimeSlot</td>
+                <td>@(appt.Queue != null ? appt.Queue.Token.ToString() : "-") </td>
+
+                <td>@(appt.Queue != null ? appt.Queue.Status : "queued")</td>
+                <td>
+                    <a asp-action="AppointmentDetails" asp-route-id="@appt.Id">View</a>
+                </td>
+            </tr>
+        }
+        </tbody>
+    </table>
+}
+else
+{
+    <p>No appointments found.</p>
+}

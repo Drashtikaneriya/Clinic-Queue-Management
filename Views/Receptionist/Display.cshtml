@@ -1,0 +1,71 @@
+@model List<ClinicCMS.Models.QueueEntryModel>
+@{
+    ViewData["Title"] = "TV Display";
+    string selectedDate = ViewBag.SelectedDate ?? DateTime.Today.ToString("yyyy-MM-dd");
+}
+
+<div class="ph">
+    <h1><i class="bi bi-display"></i> TV Display — Queue</h1>
+    <p>Live token board for patients in the waiting area</p>
+</div>
+
+<div class="date-filter" style="max-width:400px;">
+    <label>Date</label>
+    <form asp-controller="Receptionist" asp-action="Display" method="get"
+          style="display:flex; gap:8px; align-items:center;">
+        <input type="date" name="date" value="@selectedDate" class="inp"
+               onchange="this.form.submit()" />
+    </form>
+</div>
+
+<div class="tv-list">
+    @if (Model != null && Model.Count > 0)
+    {
+        bool anyVisible = false;
+
+        @foreach (var entry in Model)
+        {
+            if (entry.Status == "done" || entry.Status == "skipped")
+                continue;
+
+            anyVisible = true;
+            var patientName = entry.Appointment?.Patient?.Name ?? "—";
+            var timeSlot    = entry.Appointment?.TimeSlot ?? "";
+            bool isActive   = entry.Status == "in_progress";
+
+            <div class="tv-item">
+                <div class="tv-token @(isActive ? "active" : "")">@entry.Token</div>
+                <div>
+                    <div class="tv-name">@patientName</div>
+                    @if (!string.IsNullOrEmpty(timeSlot))
+                    {
+                        <div class="tv-slot"><i class="bi bi-clock"></i> @timeSlot</div>
+                    }
+                </div>
+                @if (isActive)
+                {
+                    <span class="badge badge-in_progress" style="margin-left:auto;">Now Serving</span>
+                }
+            </div>
+        }
+
+        @if (!anyVisible)
+        {
+            <div class="card">
+                <div class="empty">
+                    <i class="bi bi-display"></i>
+                    <p>All patients have been served for @selectedDate.</p>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="card">
+            <div class="empty">
+                <i class="bi bi-display"></i>
+                <p>No queue found for @selectedDate.</p>
+            </div>
+        </div>
+    }
+</div>

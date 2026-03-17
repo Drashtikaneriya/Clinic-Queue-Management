@@ -1,0 +1,56 @@
+@model ClinicCMS.Models.AddReportViewModel
+@{
+    ViewData["Title"] = "Add Medical Report";
+}
+
+<a asp-controller="Doctor" asp-action="Queue" class="back-link">
+    <i class="bi bi-arrow-left"></i> Back to Queue
+</a>
+
+<div class="ph">
+    <h1><i class="bi bi-file-earmark-medical"></i> Add Medical Report</h1>
+    <p>Record the diagnosis and test details for this patient</p>
+</div>
+
+@if (ViewBag.ApiError != null)
+{
+    <div class="alert alert-error">
+        <i class="bi bi-exclamation-circle-fill"></i> @ViewBag.ApiError
+    </div>
+}
+
+<div class="card" style="max-width:660px;">
+    <form asp-controller="Doctor" asp-action="AddReport" method="post">
+
+        <div class="fg">
+            <label asp-for="AppointmentId">Appointment ID</label>
+            <input asp-for="AppointmentId" class="inp" type="number"
+                   placeholder="Enter appointment ID" style="max-width:200px;" />
+            <span asp-validation-for="AppointmentId" class="field-err"></span>
+        </div>
+
+        <div class="fg">
+            <label asp-for="Diagnosis">
+                Diagnosis
+                <span style="color:#e57373; font-size:.76rem;">*</span>
+            </label>
+            <input asp-for="Diagnosis" class="inp" placeholder="e.g. Viral Fever" />
+            <span asp-validation-for="Diagnosis" class="field-err"></span>
+        </div>
+
+        <div class="fg">
+            <label asp-for="Tests">Tests Recommended <span class="opt">(optional)</span></label>
+            <input asp-for="Tests" class="inp" placeholder="e.g. Blood CBC, X-Ray" />
+        </div>
+
+        <div class="fg">
+            <label asp-for="Remarks">Remarks <span class="opt">(optional)</span></label>
+            <textarea asp-for="Remarks" class="inp" rows="3"
+                      placeholder="e.g. Rest for 3 days, avoid spicy food"></textarea>
+        </div>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check-lg"></i> Save Report
+        </button>
+    </form>
+</div>

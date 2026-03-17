@@ -1,0 +1,119 @@
+@model ClinicCMS.Models.AddPrescriptionViewModel
+@{
+    ViewData["Title"] = "Add Prescription";
+}
+
+<div style="max-width: 650px; margin: 0 auto; padding-top: 1rem;">
+    <div style="margin-bottom: 2rem; text-align: center;">
+        <h1 style="font-size: 1.8rem; margin-bottom: 0.5rem;">Add Prescription</h1>
+        <p style="color: #666;">Enter medicines for this appointment</p>
+    </div>
+
+    @if (ViewBag.ApiError != null)
+    {
+        <div class="alert alert-error">@ViewBag.ApiError</div>
+    }
+
+    <div class="card">
+        <form asp-controller="Doctor" asp-action="AddPrescription" method="post" id="rxForm">
+            <div class="fg">
+                <label asp-for="AppointmentId">Appointment ID</label>
+                <input asp-for="AppointmentId" class="inp" type="number" placeholder="ID" style="max-width: 150px;" />
+            </div>
+
+            <div style="margin: 1.5rem 0 1rem; font-weight: 700; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px;">
+                Medicines
+            </div>
+
+            <div id="medList"></div>
+
+            <button type="button" class="btn btn-outline btn-sm" onclick="addMed()" style="width: 100%; margin-bottom: 1.5rem; border-style: dashed; justify-content: center;">
+                + Add Another Medicine
+            </button>
+
+            <div class="fg">
+                <label asp-for="Notes">Special Notes</label>
+                <textarea asp-for="Notes" class="inp" rows="3" placeholder="e.g. Take after food"></textarea>
+            </div>
+
+            <input type="hidden" asp-for="MedicinesJson" id="medicinesJson" />
+
+            <div style="margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary btn-full" onclick="buildJson()">Save Prescription</button>
+            </div>
+            
+            <div style="text-align: center; margin-top: 1rem;">
+                <a asp-controller="Doctor" asp-action="Queue" style="color: #666; text-decoration: none; font-size: 0.9rem;">
+                    Back to Queue
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+<script>
+    var medCount = 0;
+
+    function addMed() {
+        medCount++;
+        var n = medCount;
+        var div = document.createElement('div');
+        div.style.padding = '15px';
+        div.style.border = '1px solid #eee';
+        div.style.borderRadius = '8px';
+        div.style.marginBottom = '10px';
+        div.style.background = '#fafafa';
+        div.id = 'med-' + n;
+        div.innerHTML =
+            '<div style="font-size: 0.75rem; font-weight: 700; margin-bottom: 10px; color: #888;">MEDICINE #' + n + '</div>' +
+            '<div style="display: flex; flex-direction: column; gap: 10px;">' +
+                '<div>' +
+                    '<label style="display:block; font-size:0.8rem; margin-bottom:3px;">Name</label>' +
+                    '<input class="inp med-name" placeholder="Name" />' +
+                '</div>' +
+                '<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">' +
+                    '<div>' +
+                        '<label style="display:block; font-size:0.8rem; margin-bottom:3px;">Dosage</label>' +
+                        '<input class="inp med-dosage" placeholder="e.g. 1-0-1" />' +
+                    '</div>' +
+                    '<div>' +
+                        '<label style="display:block; font-size:0.8rem; margin-bottom:3px;">Duration</label>' +
+                        '<input class="inp med-duration" placeholder="e.g. 5 days" />' +
+                    '</div>' +
+                '</div>' +
+                '<div style="text-align: right; margin-top: 5px;">' +
+                    '<button type="button" style="background: none; border: none; color: #c0392b; cursor: pointer; font-size: 0.8rem;" onclick="removeMed(' + n + ')">Remove</button>' +
+                '</div>' +
+            '</div>';
+        document.getElementById('medList').appendChild(div);
+    }
+
+    function removeMed(n) {
+        var el = document.getElementById('med-' + n);
+        if (el) el.remove();
+    }
+
+    function buildJson() {
+        var rows = document.querySelectorAll('.med-name');
+        var medicines = [];
+        var names = document.querySelectorAll('.med-name');
+        var dosages = document.querySelectorAll('.med-dosage');
+        var durations = document.querySelectorAll('.med-duration');
+        
+        for(var i=0; i<names.length; i++) {
+            var name = names[i].value.trim();
+            if (name) {
+                medicines.push({
+                    name: name,
+                    dosage: dosages[i].value.trim(),
+                    duration: durations[i].value.trim()
+                });
+            }
+        }
+        document.getElementById('medicinesJson').value = JSON.stringify(medicines);
+    }
+
+    addMed();
+</script>
+}
